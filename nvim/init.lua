@@ -673,8 +673,9 @@ reverse_visual_without_truecolor()
 -- The built-in highlight definitions give these groups only GUI colours.
 -- Without termguicolors Comment and the indent-blankline guide fall back to the
 -- terminal's default foreground and read as bright as the code, and CursorLine,
--- which fff uses for the selected row, draws no background at all. Use the
--- palette's dim grey and a dim background instead.
+-- which fff uses for the selected row, draws no background at all. Use a dim
+-- background and a light foreground for it: a light terminal's black default
+-- foreground would otherwise vanish into the dark selection.
 local function apply_cterm_fallbacks_without_truecolor()
     if vim.o.termguicolors then
         return
@@ -689,7 +690,7 @@ local function apply_cterm_fallbacks_without_truecolor()
 
     local cursorline = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
     if not cursorline.ctermbg then
-        vim.api.nvim_set_hl(0, "CursorLine", { ctermbg = 236, update = true })
+        vim.api.nvim_set_hl(0, "CursorLine", { ctermbg = 236, ctermfg = 253, update = true })
     end
 end
 

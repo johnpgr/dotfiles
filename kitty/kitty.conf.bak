@@ -1,0 +1,116 @@
+# Font
+font_size        10.0
+modify_font cell_height 0px
+modify_font cell_width 0px
+text_composition_strategy legacy
+
+# Window
+window_padding_width 0
+hide_window_decorations no
+confirm_os_window_close 0
+background_opacity 1.0
+background_blur 10
+
+# Keybindings
+map super+t no_op
+map f11 toggle_fullscreen
+
+# Allow remote access
+allow_remote_control yes
+listen_on unix:/tmp/kitty
+
+macos_option_as_alt yes
+
+# Aesthetics
+shell_integration no-cursor
+cursor_shape block
+cursor_blink_interval 0
+enable_audio_bell no
+box_drawing_scale 0.001, 0.1, 1, 1
+undercurl_style thin-dense
+window_border_width   1px
+active_border_color   #585b70
+inactive_border_color #585b70
+inactive_text_alpha   1.0
+
+# Minimal Tab bar styling 
+tab_bar_min_tabs 2
+tab_bar_edge                top
+tab_bar_style               powerline
+tab_powerline_style         slanted
+tab_title_template          {title}{' :{}:'.format(num_windows) if num_windows > 1 else ''}
+
+# Performance
+# input_delay 0
+# repaint_delay 2
+# sync_to_monitor no
+
+# Scrollback smooth
+momentum_scroll 0.96
+pixel_scroll yes
+
+# Core behavior
+auto_reload_config 0.1
+enabled_layouts splits,tall,stack
+tab_bar_filter session:~ or session:^$
+tab_title_template "{session_name} {title}"
+editor vim
+
+# Good defaults if you want one long-lived kitty instance
+# launch kitty as: kitty --single-instance
+# Then later invocations open new top-level windows in that instance
+
+# Windows/panes
+map ctrl+shift+enter new_window_with_cwd
+map alt+shift+= launch --location=vsplit --cwd=current
+map alt+shift+- launch --location=hsplit --cwd=current
+
+# Pane focus and resizing (handled by tmux / tmux.nvim)
+# map ctrl+h neighboring_window left
+# map ctrl+j neighboring_window bottom
+# map ctrl+k neighboring_window top
+# map ctrl+l neighboring_window right
+# map alt+h kitten relative_resize.py left  3
+# map alt+j kitten relative_resize.py down  3
+# map alt+k kitten relative_resize.py up    3
+# map alt+l kitten relative_resize.py right 3
+
+# Zoom-ish toggle
+map alt+z toggle_layout stack
+
+# Close pane/tab
+map alt+w close_window
+map alt+q close_tab
+
+# Tabs
+map ctrl+shift+t new_tab_with_cwd
+map ctrl+shift+[ previous_tab
+map ctrl+shift+] next_tab
+map ctrl+shift+< move_tab_backward
+map ctrl+shift+. move_tab_forward
+
+map ctrl+alt+1 goto_tab 1
+map ctrl+alt+2 goto_tab 2
+map ctrl+alt+3 goto_tab 3
+map ctrl+alt+4 goto_tab 4
+map ctrl+alt+5 goto_tab 5
+map ctrl+alt+6 goto_tab 6
+map ctrl+alt+7 goto_tab 7
+map ctrl+alt+8 goto_tab 8
+map ctrl+alt+9 goto_tab 9
+
+# Ctrl+Alt+T — open new tab with theme picker (kitten themes)
+map shift+alt+t launch --type=tab kitten themes
+# Ctrl+Alt+F — open new tab with font picker (kitty +list-fonts)
+map shift+alt+f launch --type=tab kitty +list-fonts
+
+map ctrl+equal change_font_size all +2.0
+map ctrl+minus change_font_size all -2.0
+
+
+# BEGIN_KITTY_FONTS
+font_family      family="JetBrainsMonoNL Nerd Font"
+bold_font        family='JetBrainsMonoNL Nerd Font' style=Regular
+italic_font      family='JetBrainsMonoNL Nerd Font' style=Regular
+bold_italic_font family='JetBrainsMonoNL Nerd Font' style=Regular
+# END_KITTY_FONTS

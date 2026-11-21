@@ -21,7 +21,7 @@ function M.lsp_clients()
 		return ""
 	end
 	table.sort(names)
-	return "[" .. table.concat(names, ", ") .. "] "
+	return " [" .. table.concat(names, ", ") .. "]"
 end
 
 vim.o.statusline = vim.o.statusline:gsub("%%=", "%%{v:lua.require('statusline').lsp_clients()}%%=", 1)

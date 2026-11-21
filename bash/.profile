@@ -8,11 +8,9 @@ fi
 export CARGO_INSTALL_ROOT="$HOME/.local"
 export GOBIN="$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$PATH:$HOME/.cargo/bin"
 export PATH="$PATH:$HOME/.opencode/bin"
 
 [ -f "$HOME/.local/share/bob/env/env.sh" ] && . "$HOME/.local/share/bob/env/env.sh"
-. "$HOME/.cargo/env"
 
 # Finish environment setup before .bashrc replaces Bash with Fish.
 case $- in

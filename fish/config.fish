@@ -18,3 +18,6 @@ end
 
 # Added by Antigravity CLI installer
 set -gx PATH $HOME/.local/bin $PATH
+
+set -gx ANDROID_HOME $HOME/Android/Sdk
+fish_add_path $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/platform-tools $ANDROID_HOME/emulator $ANDROID_HOME/build-tools/36.0.0
