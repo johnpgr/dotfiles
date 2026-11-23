@@ -54,6 +54,10 @@
       "rev": "3ef126f68b443469f6d3c09248380ce18f70fd5b",
       "src": "https://github.com/ChmaraX/herdr-nvim"
     },
+    "image.nvim": {
+      "rev": "365e2ace0f619164ae6fd2f6f1d2807775dd6849",
+      "src": "https://github.com/3rd/image.nvim"
+    },
     "indent-blankline.nvim": {
       "rev": "f1e186e44d3b7f9ae918008e2c28ce37c6023d2d",
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim"

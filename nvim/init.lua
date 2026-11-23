@@ -474,6 +474,7 @@ require("neogit-config")
 require("oil-config")
 require("nvim-tree-config")
 require("typst-preview").setup({})
+require("image-config")
 
 require("vague").setup({
     transparent = true,

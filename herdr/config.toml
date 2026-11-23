@@ -65,6 +65,12 @@ type = "plugin_action"
 command = "johnpgr.smart-nav.resize-right"
 description = "resize pane right (vim-aware)"
 
+[terminal]
+# Herdr parses the Kitty graphics that pane programs (image.nvim) emit and
+# redraws them in the outer terminal, clipped to the pane. This is the
+# default; kept explicit because Neovim image previews depend on it.
+kitty_graphics = true
+
 [ui]
 # On WSL, Herdr's default "auto" policy draws a block cursor itself.  Use
 # Windows Terminal's native cursor so Neovim can request its insert-mode bar.
