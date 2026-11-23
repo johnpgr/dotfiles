@@ -20,3 +20,7 @@ esac
 
 # Added by Antigravity CLI installer
 export PATH="$HOME/.local/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/joao/.local/bin:$PATH"

@@ -10,3 +10,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # clauth completions
 source "/home/joao/.clauth/completions/clauth.bash"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/joao/.local/bin:$PATH"
