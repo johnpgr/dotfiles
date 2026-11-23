@@ -16,11 +16,3 @@ export PATH="$PATH:$HOME/.opencode/bin"
 case $- in
     *i*) [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc" ;;
 esac
-
-
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/joao/.local/bin:$PATH"
