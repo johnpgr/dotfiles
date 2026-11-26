@@ -1,0 +1,9 @@
+[Unit]
+Description=Docker containers with a shared memory ceiling
+Before=slices.target
+
+[Slice]
+# Above MemoryHigh the containers are throttled and reclaimed; at MemoryMax the
+# OOM killer acts inside this slice only, never on the desktop session.
+MemoryHigh=5G
+MemoryMax=6G
