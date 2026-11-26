@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Gives a git worktree its own node_modules without a second copy on disk.
+#
+#   provision-worktree-node-modules [worktree-directory]   (default: current worktree)
+#
+# The node_modules of the sibling worktree whose package-lock.json is closest is
+# cloned with btrfs reflinks (copy-on-write: the clone shares every block until
+# a file changes), then `npm install` rewrites only the packages that differ.
+# A symlink to one shared node_modules is not used because branches carry
+# different lockfiles, and an install in one worktree would change the others.
+#
+# Refuses a plain copy: if the filesystem cannot reflink, it stops.
+# Runs from the post-checkout hook on `git worktree add`; safe to run by hand.
+set -euo pipefail
+
+target_directory="$(git -C "${1:-.}" rev-parse --show-toplevel)"
+
+if [[ ! -f "$target_directory/package-lock.json" ]]; then
+  exit 0
+fi
+
+if [[ -e "$target_directory/node_modules" || -L "$target_directory/node_modules" ]]; then
+  echo "provision-worktree-node-modules: $target_directory/node_modules already exists" >&2
+  exit 0
+fi
+
+# Number of lockfile packages whose version differs between two worktrees.
+count_lockfile_differences() {
+  node -e '
+    const [referenceLockPath, targetLockPath] = process.argv.slice(1);
+    const readPackageVersions = (lockPath) =>
+      new Map(Object.entries(require(lockPath).packages ?? {}).map(([path, entry]) => [path, entry.version]));
+    const referenceVersions = readPackageVersions(referenceLockPath);
+    const targetVersions = readPackageVersions(targetLockPath);
+    const allPaths = new Set([...referenceVersions.keys(), ...targetVersions.keys()]);
+    let differenceCount = 0;
+    for (const path of allPaths) {
+      if (referenceVersions.get(path) !== targetVersions.get(path)) differenceCount += 1;
+    }
+    console.log(differenceCount);
+  ' "$1" "$2"
+}
+
+reference_directory=""
+reference_difference_count=""
+
+while read -r worktree_directory; do
+  if [[ "$worktree_directory" == "$target_directory" ]]; then
+    continue
+  fi
+
+  # Only a real directory can be cloned; a symlinked node_modules points at another candidate.
+  if [[ ! -d "$worktree_directory/node_modules" || -L "$worktree_directory/node_modules" ]]; then
+    continue
+  fi
+
+  if [[ ! -f "$worktree_directory/package-lock.json" ]]; then
+    continue
+  fi
+
+  difference_count="$(count_lockfile_differences "$worktree_directory/package-lock.json" "$target_directory/package-lock.json")"
+
+  if [[ -z "$reference_difference_count" || "$difference_count" -lt "$reference_difference_count" ]]; then
+    reference_directory="$worktree_directory"
+    reference_difference_count="$difference_count"
+  fi
+done < <(git -C "$target_directory" worktree list --porcelain | sed -n 's/^worktree //p')
+
+if [[ -z "$reference_directory" ]]; then
+  echo "provision-worktree-node-modules: no worktree with node_modules to clone; run npm ci once in one of them" >&2
+  exit 1
+fi
+
+echo "provision-worktree-node-modules: cloning $reference_directory/node_modules ($reference_difference_count lockfile differences)" >&2
+
+cp -a --reflink=always "$reference_directory/node_modules" "$target_directory/node_modules"
+
+(cd "$target_directory" && npm install --prefer-offline --no-audit --no-fund)
+
+if ! git -C "$target_directory" diff --quiet -- package-lock.json; then
+  echo "provision-worktree-node-modules: npm install changed package-lock.json in $target_directory; review it" >&2
+fi
