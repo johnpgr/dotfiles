@@ -106,6 +106,10 @@
       "rev": "4a6883cb13fe097a20a046eb55f6dffd239276e3",
       "src": "https://github.com/stevearc/quicker.nvim"
     },
+    "render-markdown.nvim": {
+      "rev": "a67f826164c38c836fc6060f32b275c4c43317a7",
+      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+    },
     "selabel.nvim": {
       "rev": "1b512aa5d586ad54d6df6370ffc7cc81ca359924",
       "src": "https://github.com/Axlefublr/selabel.nvim"

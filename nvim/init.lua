@@ -119,9 +119,23 @@ vim.pack.add({
     "https://github.com/SmiteshP/nvim-navic",
     "https://github.com/utilyre/barbecue.nvim",
     "https://github.com/morhetz/gruvbox",
+    'https://github.com/MeanderingProgrammer/render-markdown.nvim',
 })
 
 require("mini")
+
+-- LSP hover and signature floats are nofile markdown buffers. A float already
+-- frames its contents, so the language heading and the code background only
+-- add a band around a one-line signature.
+require("render-markdown").setup({
+	overrides = {
+		buftype = {
+			nofile = {
+				code = { language = false, disable_background = true },
+			},
+		},
+	},
+})
 
 require("transparent").setup({
     exclude_groups = { "StatusLine", "StatusLineNC", "WinBar", "WinBarNC", "barbecue_normal" },
@@ -647,29 +661,60 @@ undercurl_diagnostics()
 
 -- Colorscheme follows the terminal defaults.
 
--- Without termguicolors Neovim draws Visual as a cterm 0/15 pair. The light
--- terminal palette maps *both* of those entries to black, so the selection
--- becomes a solid black block with invisible text. Reverse video inherits
--- whatever fg/bg the terminal actually uses instead.
-local function reverse_visual_without_truecolor()
+-- Without termguicolors the built-in selection and diff groups use the 16-colour
+-- ANSI palette: Visual is a 0/15 pair, DiffAdd and DiffText fill the line with
+-- ANSI green or cyan under an ANSI 15 foreground, and DiffChange has no cterm
+-- background at all. The light terminal palette maps 0 and 15 to near-black, so
+-- the selection becomes a solid dark block and added lines lose their syntax
+-- colours. The 256-colour cube and grey ramp (16-255) are fixed and independent
+-- of the terminal theme, so a pale or deep tint with no foreground keeps syntax
+-- colours legible on either background. DiffDelete keeps its red foreground for
+-- the filler dashes. ColorColumn is reverse video in the same way, and
+-- render-markdown draws code blocks and inline code with it.
+local cterm_backgrounds = {
+    ColorColumn = { light = 254, dark = 236 },
+    Visual = { light = 252, dark = 238 },
+    VisualNOS = { light = 252, dark = 238 },
+    DiffAdd = { light = 194, dark = 22 },
+    DiffChange = { light = 230, dark = 236 },
+    DiffText = { light = 153, dark = 24 },
+    DiffDelete = { light = 224, dark = 52 },
+}
+
+local function apply_backgrounds_without_truecolor()
     if vim.o.termguicolors then
         return
     end
 
-    for _, name in ipairs({ "Visual", "VisualNOS" }) do
+    for name, backgrounds in pairs(cterm_backgrounds) do
         local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
-        highlight.ctermfg = nil
-        highlight.ctermbg = nil
-        highlight.cterm = { reverse = true }
+        if name ~= "DiffDelete" then
+            highlight.ctermfg = nil
+            highlight.cterm = {}
+        end
+        highlight.ctermbg = backgrounds[vim.o.background]
         vim.api.nvim_set_hl(0, name, highlight)
     end
 end
 
-autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("VisualReverse", { clear = true }),
-    callback = reverse_visual_without_truecolor,
+-- Neovim sets 'background' from the terminal's reply after startup, then reloads
+-- the built-in highlights after OptionSet has fired, which restores the ANSI
+-- colours. Deferring the reapply lets it run after that reload. OptionSet does
+-- not fire during startup, so a reply that arrives before VimEnter needs that
+-- event.
+local background_group = vim.api.nvim_create_augroup("BackgroundsWithoutTruecolor", { clear = true })
+autocmd({ "ColorScheme", "VimEnter" }, {
+    group = background_group,
+    callback = apply_backgrounds_without_truecolor,
 })
-reverse_visual_without_truecolor()
+autocmd("OptionSet", {
+    group = background_group,
+    pattern = { "background", "termguicolors" },
+    callback = function()
+        vim.schedule(apply_backgrounds_without_truecolor)
+    end,
+})
+apply_backgrounds_without_truecolor()
 
 -- The built-in highlight definitions give these groups only GUI colours.
 -- Without termguicolors Comment and the indent-blankline guide fall back to the
@@ -677,6 +722,10 @@ reverse_visual_without_truecolor()
 -- which fff uses for the selected row, draws no background at all. Use a dim
 -- background and a light foreground for it: a light terminal's black default
 -- foreground would otherwise vanish into the dark selection.
+-- Markdown code blocks resolve to Special, and the injected language's groups
+-- (@variable and the like) carry no cterm foreground to override it, so every
+-- token in a hover signature took the same colour. An empty definition stops
+-- the fallback to Special and leaves the injected colours alone.
 local function apply_cterm_fallbacks_without_truecolor()
     if vim.o.termguicolors then
         return
@@ -688,6 +737,8 @@ local function apply_cterm_fallbacks_without_truecolor()
             vim.api.nvim_set_hl(0, name, { ctermfg = 8, update = true })
         end
     end
+
+    vim.api.nvim_set_hl(0, "@markup.raw.block.markdown", {})
 
     local cursorline = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
     if not cursorline.ctermbg then
