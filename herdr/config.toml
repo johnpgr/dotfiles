@@ -87,8 +87,18 @@ enabled = true
 delivery = "system"
 
 [theme]
-name = "one-light"
+name = "gruvbox"
 auto_switch = false
+
+# Herdr has no keybinding type that starts a program in a split: `type = "pane"`
+# opens a temporary zoomed pane. This detached shell command asks the socket API
+# for a real split and runs Claude Code in its shell; a custom command has no
+# caller pane, so the split targets the focused pane and follows its directory.
+[[keys.command]]
+key = "prefix+shift+c"
+type = "shell"
+command = 'new_pane_id=$("$HERDR_BIN_PATH" pane split --direction down --focus | jq -r .result.pane.pane_id) && "$HERDR_BIN_PATH" pane run "$new_pane_id" claude'
+description = "new horizontal split running claude"
 
 # clauth: full-height popup overlay (does not resize the tab layout)
 [[keys.command]]
