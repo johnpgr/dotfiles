@@ -1,6 +1,6 @@
 # Font
-font_size        11.0
-modify_font cell_height 0px
+font_size        9.0
+modify_font cell_height 1px
 modify_font cell_width 0px
 text_composition_strategy legacy
 
@@ -109,8 +109,8 @@ map ctrl+minus change_font_size all -2.0
 
 
 # BEGIN_KITTY_FONTS
-font_family      family='Bitstream Vera Sans Mono' style=Roman
-bold_font        family='Bitstream Vera Sans Mono' style=Roman
-italic_font      family='Bitstream Vera Sans Mono' style=Roman
-bold_italic_font family='Bitstream Vera Sans Mono' style=Roman
+font_family      family=Hack style=Regular
+bold_font        family=Hack style=Regular
+italic_font      family=Hack style=Italic
+bold_italic_font family=Hack style=Italic
 # END_KITTY_FONTS

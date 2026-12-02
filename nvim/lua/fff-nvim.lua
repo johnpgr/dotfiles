@@ -1,16 +1,17 @@
 local map = vim.keymap.set
 local autocmd = vim.api.nvim_create_autocmd
 
+-- Doom's project scope: the buffer's project root, or its directory outside a project.
 local function base_path()
-	local cwd = vim.fn.getcwd()
+	local root = require("rooter").project_root()
 	local home = (vim.uv or vim.loop).os_homedir()
 	if not home then
-		return cwd
+		return root
 	end
 
-	local real_cwd = (vim.uv or vim.loop).fs_realpath(cwd) or vim.fn.fnamemodify(cwd, ":p"):gsub("/+$", "")
+	local real_root = (vim.uv or vim.loop).fs_realpath(root) or vim.fn.fnamemodify(root, ":p"):gsub("/+$", "")
 	local real_home = (vim.uv or vim.loop).fs_realpath(home) or vim.fn.fnamemodify(home, ":p"):gsub("/+$", "")
-	return real_cwd == real_home and vim.fn.stdpath("config") or cwd
+	return real_root == real_home and vim.fn.stdpath("config") or root
 end
 
 vim.pack.add({
@@ -94,9 +95,12 @@ local function cword_or_selection()
 	return vim.fn.expand("<cword>")
 end
 
-map("n", "<leader>ff", function()
+local function find_files_base()
 	require("fff").find_files({ cwd = base_path() })
-end, { desc = "Find" })
+end
+
+map("n", "<leader>ff", find_files_base, { desc = "Find file in project" })
+map("n", "<leader><space>", find_files_base, { desc = "Find file in project" })
 
 map("n", "<leader>'", function()
 	require("fff").resume()
@@ -122,12 +126,15 @@ map("n", "<leader>sp", function()
 	})
 end, { desc = "Search in vim.pack plugins" })
 
-map("n", "<leader>sd", function()
+local function live_grep_base()
 	require("fff").live_grep({
 		cwd = base_path(),
 		grep = { modes = { "plain", "fuzzy" } },
 	})
-end, { desc = "Search directory" })
+end
+
+map("n", "<leader>sd", live_grep_base, { desc = "Search project" })
+map("n", "<leader>/", live_grep_base, { desc = "Search project" })
 
 map({ "n", "x" }, "<leader>sw", function()
 	require("fff").live_grep({ cwd = base_path(), query = cword_or_selection() })

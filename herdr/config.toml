@@ -14,6 +14,12 @@ type = "plugin_action"
 command = "chmarax.herdr-nvim.pick-file"
 description = "open file from agent output"
 
+[[keys.command]]
+key = "prefix+d"
+type = "shell"
+command = '"$HOME/.dotfiles/bin/open_agent_diffview.sh"'
+description = "agent changes in nvim diffview"
+
 # ctrl+h/j/k/l (focus) and alt+h/j/k/l (resize) from any pane, unless the
 # focused pane runs (n)vim, in which case the chord is forwarded so nvim can act
 # on its own splits first (see plugins/smart-nav and nvim/lua/config/herdr_nav.lua).
@@ -76,7 +82,7 @@ kitty_graphics = true
 # Windows Terminal's native cursor so Neovim can request its insert-mode bar.
 host_cursor = "native"
 prompt_new_tab_name = false
-tab_bar_position = "top"
+tab_bar_position = "bottom"
 sidebar_start_collapsed = false
 sidebar_collapsed_mode = "hidden"
 
@@ -87,7 +93,7 @@ enabled = true
 delivery = "system"
 
 [theme]
-name = "gruvbox"
+name = "solarized-light"
 auto_switch = false
 
 # Herdr has no keybinding type that starts a program in a split: `type = "pane"`

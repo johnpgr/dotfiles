@@ -12,6 +12,14 @@ else
 end
 
 if command -v zoxide >/dev/null 2>&1
+    # zoxide 0.9.8 copies cd from $__fish_data_dir/functions/cd.fish, which
+    # Fedora's fish 4.9 no longer ships (its functions are embedded in the
+    # binary). Define the copy first so zoxide's init skips the file read.
+    if not test -f $__fish_data_dir/functions/cd.fish
+        status get-file functions/cd.fish \
+            | string replace --regex -- '^function cd\s' 'function __zoxide_cd_internal ' \
+            | source
+    end
     zoxide init fish | source
 end
 

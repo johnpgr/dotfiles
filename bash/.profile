@@ -8,7 +8,8 @@ fi
 export CARGO_INSTALL_ROOT="$HOME/.local"
 export GOBIN="$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$PATH:$HOME/.opencode/bin"
+export PATH="$HOME/.opencode/bin:$PATH"
+export PATH="$HOME/.local/share/JetBrains/Toolbox/scripts:$PATH"
 
 [ -f "$HOME/.local/share/bob/env/env.sh" ] && . "$HOME/.local/share/bob/env/env.sh"
 
@@ -16,3 +17,4 @@ export PATH="$PATH:$HOME/.opencode/bin"
 case $- in
     *i*) [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc" ;;
 esac
+. "$HOME/.cargo/env"

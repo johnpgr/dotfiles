@@ -149,6 +149,7 @@ require("nvim-ts-autotag").setup({
 })
 
 require("ibl").setup({
+    enabled = false,
 	indent = { char = "│", tab_char = "│" },
 	scope = { enabled = false },
 })
@@ -177,8 +178,52 @@ map("n", "<leader>gh", function()
 	vim.cmd("DiffviewFileHistory " .. vim.fn.expand("%"))
 end, { desc = "Git file history (Current)" })
 map("n", "<leader>gH", "<cmd>DiffviewFileHistory<cr>", { desc = "Git file history (All)" })
+require("diffview-pr")
+map("n", "<leader>gp", "<cmd>DiffviewPR<cr>", { desc = "Review GitHub PR" })
+require("agent-session-diff")
 
 require("herdr-nvim").setup({})
+
+-- The plugin wraps the comments in a fixed header (with repository and branch)
+-- and a closing instruction, and offers no option to omit them.
+require("herdr-nvim.prompt").format = function(items)
+	local lines = {}
+	for index, item in ipairs(items) do
+		local comment = item.comment
+		table.insert(lines, string.format("%d. %s:%d-%d", index, comment.file, comment.start_line, comment.end_line))
+		for snippet_index = 1, math.min(3, #(item.snippet or {})) do
+			table.insert(lines, "   > " .. item.snippet[snippet_index])
+		end
+		table.insert(lines, "   Comment: " .. comment.text)
+		table.insert(lines, "")
+	end
+	return vim.trim(table.concat(lines, "\n"))
+end
+
+-- Extend herdr-nvim's comments to Diffview: the new-side pane is the real file
+-- buffer, so the comment lands on the file rather than the diff view.
+local diffview_comments = require("diffview-comments")
+local herdr = require("herdr-nvim")
+
+local function comment_line()
+	if diffview_comments.in_diffview() then
+		diffview_comments.comment_line()
+		return
+	end
+	herdr.comment_line()
+end
+
+local function comment_selection()
+	if diffview_comments.in_diffview() then
+		diffview_comments.comment_selection()
+		return
+	end
+	herdr.comment_selection()
+end
+
+map("n", "<leader>ac", comment_line, { desc = "Comment line" })
+map("x", "<leader>ac", comment_selection, { desc = "Comment selection" })
+
 require("textcase").setup()
 require("selabel-config").setup({})
 require("quicker").setup({
@@ -276,6 +321,7 @@ require("which-key").setup({
 
 require("gitsigns").setup({
 	attach_to_untracked = true,
+    current_line_blame = true,
 	preview_config = {
 		border = "single",
 		focusable = false,
@@ -399,27 +445,22 @@ end, { desc = "Focus split up" })
 map("n", "<C-l>", function()
 	herdr_nav.navigate("l")
 end, { desc = "Focus split right" })
-map("n", "<A-Left>", function()
+map("n", "<A-h>", function()
 	herdr_nav.resize("h")
 end, { desc = "Resize split left" })
-map("n", "<A-Down>", function()
+map("n", "<A-j>", function()
 	herdr_nav.resize("j")
 end, { desc = "Resize split down" })
-map("n", "<A-Up>", function()
+map("n", "<A-k>", function()
 	herdr_nav.resize("k")
 end, { desc = "Resize split up" })
-map("n", "<A-Right>", function()
+map("n", "<A-l>", function()
 	herdr_nav.resize("l")
 end, { desc = "Resize split right" })
 
-map("n", "<A-j>", ":copy .<CR>", { desc = "Duplicar linha para baixo" })
-map("v", "<A-j>", ":copy '><CR>gv", { desc = "Duplicar seleção para baixo" })
-map("n", "<A-k>", ":copy .-1<CR>", { desc = "Duplicar linha para cima" })
-map("v", "<A-k>", ":copy '<-1<CR>gv", { desc = "Duplicar seleção para cima" })
-
 map("n", "<C-p>", "<C-w>p", { desc = "Focus previous window" })
 map("n", "<leader>q", "<cmd>quit<cr>", { desc = "Quit" })
-map("n", "<leader><space>", function()
+map("n", "<leader>,", function()
 	local buffers = {}
 	for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
 		local name = info.name ~= "" and vim.fn.fnamemodify(info.name, ":~:.") or "[No Name]"
@@ -486,6 +527,7 @@ require("compile")
 require("fff-nvim")
 require("neogit-config")
 require("oil-config")
+require("rooter")
 require("nvim-tree-config")
 require("typst-preview").setup({})
 require("image-config")
