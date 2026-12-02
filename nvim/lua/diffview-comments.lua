@@ -26,15 +26,40 @@ local function new_side_buffer()
 	return bufnr
 end
 
+local function range_in_buffer(bufnr, start_line, end_line)
+	if not vim.api.nvim_buf_is_valid(bufnr) then
+		return false
+	end
+	local line_count = vim.api.nvim_buf_line_count(bufnr)
+	return start_line >= 1 and end_line <= line_count
+end
+
 local function add_comment(start_line, end_line)
 	local bufnr, err = new_side_buffer()
 	if not bufnr then
 		vim.notify("diffview-comments: " .. err, vim.log.levels.WARN)
 		return
 	end
+	if not range_in_buffer(bufnr, start_line, end_line) then
+		vim.notify("diffview-comments: the selection no longer matches the file; reselect the lines", vim.log.levels.WARN)
+		return
+	end
 
 	require("herdr-nvim.ui").input_comment(function(text)
-		local id = require("herdr-nvim.comments").add(bufnr, start_line, end_line, text)
+		-- The file can change while the prompt is open; captured line numbers
+		-- then point past the end of the buffer.
+		if not range_in_buffer(bufnr, start_line, end_line) then
+			vim.notify(
+				"diffview-comments: the file changed while the comment was being written; reselect the lines",
+				vim.log.levels.WARN
+			)
+			return
+		end
+		local ok, id = pcall(require("herdr-nvim.comments").add, bufnr, start_line, end_line, text)
+		if not ok then
+			vim.notify("diffview-comments: " .. tostring(id), vim.log.levels.ERROR)
+			return
+		end
 		require("herdr-nvim.ui").decorate(id)
 		vim.notify(string.format(
 			"Comment added: %s:%d-%d",
