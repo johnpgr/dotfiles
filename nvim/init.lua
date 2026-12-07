@@ -13,7 +13,7 @@ vim.g.loaded_netrwPlugin = 1
 vim.g.loaded_nvim_dir_plugin = 1
 vim.g.mapleader = " "
 
-vim.o.number = true
+vim.o.number = false
 vim.o.cursorline = true
 vim.o.cursorlineopt = "number"
 vim.o.confirm = true
@@ -460,6 +460,8 @@ end, { desc = "Resize split right" })
 
 map("n", "<C-p>", "<C-w>p", { desc = "Focus previous window" })
 map("n", "<leader>q", "<cmd>quit<cr>", { desc = "Quit" })
+map("n", "<leader>co", "<cmd>copen<cr>", { desc = "Open quickfix list" })
+map("n", "<leader>cc", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
 map("n", "<leader>,", function()
 	local buffers = {}
 	for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do

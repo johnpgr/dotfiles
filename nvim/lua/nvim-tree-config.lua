@@ -3,6 +3,10 @@ vim.pack.add({ "https://github.com/nvim-tree/nvim-tree.lua" })
 local icons_enabled = vim.g.icons_enabled or false
 
 local config = {
+    view = {
+        width = "25%",
+        side = "right",
+    },
 	git = {
 		enable = false,
 	},

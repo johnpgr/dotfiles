@@ -1,0 +1,3 @@
+gui:
+  # The default "rounded" style curves every panel separator corner.
+  border: single
