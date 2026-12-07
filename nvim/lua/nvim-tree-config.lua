@@ -6,6 +6,9 @@ local config = {
     view = {
         width = "25%",
         side = "right",
+        -- Diagnostics and bookmarks are shown inline below, so the sign
+        -- column would only be an empty gap on the left of every row.
+        signcolumn = "no",
     },
 	git = {
 		enable = false,
@@ -30,6 +33,10 @@ local config = {
 			},
 		},
 		icons = {
+			-- With no sign column these indicators have to sit on the row
+			-- itself, otherwise they would never be visible in the tree.
+			diagnostics_placement = "before",
+			bookmarks_placement = "before",
 			glyphs = not icons_enabled and {
 				folder = {
 					arrow_closed = ">",

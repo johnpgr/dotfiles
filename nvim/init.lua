@@ -330,14 +330,19 @@ require("gitsigns").setup({
 
 local statuscol_builtin = require("statuscol.builtin")
 require("statuscol").setup({
+	-- nvim-tree draws its own rows and shows diagnostics inline, so the
+	-- shared sign/line-number column would only add empty cells there.
+	ft_ignore = { "NvimTree" },
 	segments = {
 		{
 			sign = { namespace = { "gitsigns", "diagnostic%.signs" }, maxwidth = 1, colwidth = 1, wrap = true },
 			click = "v:lua.ScSa",
 		},
 		{
+			-- Keep the padding space unconditional: statuscol's not_empty test
+			-- reads win_col_off, which ignores its own sign cell, so the space
+			-- vanished as soon as a hunk appeared and the text jumped a cell.
 			text = { statuscol_builtin.lnumfunc, " " },
-			condition = { true, statuscol_builtin.not_empty },
 			click = "v:lua.ScLa",
 		},
 	},
