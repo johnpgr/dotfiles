@@ -4,9 +4,9 @@ onboarding = false
 
 [[keys.command]]
 key = "prefix+e"
-type = "plugin_action"
-command = "chmarax.herdr-nvim.toggle"
-description = "nvim sidebar"
+type = "shell"
+command = '"$HOME/.dotfiles/bin/toggle_nvim_sidebar.sh"'
+description = "nvim sidebar (follows the agent's worktree)"
 
 [[keys.command]]
 key = "prefix+o"
