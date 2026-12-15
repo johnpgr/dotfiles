@@ -109,8 +109,10 @@ map ctrl+minus change_font_size all -2.0
 
 
 # BEGIN_KITTY_FONTS
-font_family      family='Hack Nerd Font' style=Regular
-bold_font        family='Hack Nerd Font' style=Regular
-italic_font      family='Hack Nerd Font' style=Italic
-bold_italic_font family='Hack Nerd Font' style=Italic
+font_family      family='Monaspace Neon' style=Regular
+bold_font        family='Monaspace Neon' style=Regular
+italic_font      family='Monaspace Neon' style=Regular
+bold_italic_font family='Monaspace Neon' style=Regular
 # END_KITTY_FONTS
+
+disable_ligatures always

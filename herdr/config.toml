@@ -93,7 +93,7 @@ enabled = true
 delivery = "system"
 
 [theme]
-name = "solarized-light"
+name = "one-light"
 auto_switch = false
 
 # Herdr has no keybinding type that starts a program in a split: `type = "pane"`
