@@ -75,7 +75,7 @@ description = "resize pane right (vim-aware)"
 # Herdr parses the Kitty graphics that pane programs (image.nvim) emit and
 # redraws them in the outer terminal, clipped to the pane. This is the
 # default; kept explicit because Neovim image previews depend on it.
-kitty_graphics = true
+kitty_graphics = false
 
 [ui]
 # On WSL, Herdr's default "auto" policy draws a block cursor itself.  Use
@@ -84,7 +84,7 @@ host_cursor = "native"
 prompt_new_tab_name = false
 tab_bar_position = "bottom"
 sidebar_start_collapsed = false
-sidebar_collapsed_mode = "hidden"
+# sidebar_collapsed_mode = "hidden"
 # tmux-style layout: adjacent panes share one divider column instead of each
 # drawing its own border, and no scrollbar column is reserved beside a pane.
 pane_gaps = false
@@ -92,7 +92,7 @@ pane_scrollbars = false
 # Herdr 0.9.5 colors a shared splitter with the accent whether the focused pane
 # is either side of it, so without the outer frame the focused pane has no
 # visible border at all. Keep the outer frame: its edges follow the focus.
-pane_outer_borders = false
+pane_outer_borders = true
 
 [ui.sound]
 enabled = true

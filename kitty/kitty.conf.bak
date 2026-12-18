@@ -1,7 +1,7 @@
 # Font
-font_size        10.0
-modify_font cell_height 3px
-modify_font cell_width -1px
+font_size        9.0
+modify_font cell_height 0px
+modify_font cell_width 0px
 text_composition_strategy legacy
 
 # Window
@@ -109,10 +109,10 @@ map ctrl+minus change_font_size all -2.0
 
 
 # BEGIN_KITTY_FONTS
-font_family      family="Monaco" style=Regular
-bold_font        family="Monaco" style=Regular
-italic_font      family="Monaco" style=Regular
-bold_italic_font family="Monaco" style=Regular
+font_family      family='JetBrainsMonoNL Nerd Font' style=Regular
+bold_font        family='JetBrainsMonoNL Nerd Font' style=Regular
+italic_font      family='JetBrainsMonoNL Nerd Font' style=Regular
+bold_italic_font family='JetBrainsMonoNL Nerd Font' style=Regular
 # END_KITTY_FONTS
 
 disable_ligatures always

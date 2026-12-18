@@ -17,7 +17,7 @@ vim.o.number = false
 vim.o.cursorline = true
 vim.o.cursorlineopt = "number"
 vim.o.confirm = true
-vim.o.termguicolors = false
+vim.o.termguicolors = true
 vim.o.splitright = true
 vim.o.splitbelow = true
 vim.o.winborder = "single"
@@ -139,6 +139,7 @@ require("render-markdown").setup({
 
 require("transparent").setup({
     exclude_groups = { "StatusLine", "StatusLineNC", "WinBar", "WinBarNC", "barbecue_normal" },
+    extra_groups = { "NormalFloat", "FloatBorder", "FloatTitle", "FloatFooter", "Pmenu" },
 })
 
 require("nvim-ts-autotag").setup({
@@ -812,8 +813,3 @@ require("barbecue.theme").get_file_icon = function(filename)
     local icon, highlight = MiniIcons.get("file", filename)
     return { icon, highlight = highlight }
 end
-
-vim.cmd [[ 
-    set background=dark
-    colorscheme gruvbox
-]]
