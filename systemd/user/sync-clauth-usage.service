@@ -1,0 +1,6 @@
+[Unit]
+Description=Publish clauth per-profile Claude usage for Agent Usage
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/joao/.dotfiles/bin/sync_clauth_usage.py

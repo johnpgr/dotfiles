@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "nvim editor",
+  "palette": [
+    { "title": "Open nvim editor", "command": "nvim-editor.open", "group": "Editor", "words": "nvim edit file editor" }
+  ]
+}

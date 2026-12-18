@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Pull requests",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Pull requests: Refresh",
+      "command": "pull-requests.refresh",
+      "group": "Pull requests",
+      "words": "github reload"
+    }
+  ]
+}

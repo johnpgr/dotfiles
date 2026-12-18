@@ -68,7 +68,7 @@ vim.g.fff = vim.tbl_deep_extend("force", vim.g.fff or {}, {
 	prompt = "",
 	title = "Find Files",
 	layout = { prompt_position = "top" },
-	hl = { cursor = "CursorLine" },
+	hl = { cursor = "Visual" },
 	debug = { enabled = vim.g.icons_enabled, show_scores = vim.g.icons_enabled },
 })
 

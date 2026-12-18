@@ -13,7 +13,7 @@ vim.g.loaded_netrwPlugin = 1
 vim.g.loaded_nvim_dir_plugin = 1
 vim.g.mapleader = " "
 
-vim.o.number = false
+vim.o.number = true
 vim.o.cursorline = true
 vim.o.cursorlineopt = "number"
 vim.o.confirm = true
@@ -184,6 +184,7 @@ map("n", "<leader>gp", "<cmd>DiffviewPR<cr>", { desc = "Review GitHub PR" })
 require("agent-session-diff")
 
 require("herdr-nvim").setup({})
+require("herdr-hc")
 
 -- The plugin wraps the comments in a fixed header (with repository and branch)
 -- and a closing instruction, and offers no option to omit them.
@@ -536,7 +537,7 @@ require("fff-nvim")
 require("neogit-config")
 require("oil-config")
 require("rooter")
-require("nvim-tree-config")
+-- require("nvim-tree-config")
 require("typst-preview").setup({})
 require("image-config")
 
