@@ -21,7 +21,7 @@ socket="$runtime_dir/herdr-nvim/$tab_slug.sock"
 sidebar=$(sidebar_in_tab "$tab_id")
 
 if [ -z "$sidebar" ]; then
-	"$herdr" plugin action invoke chmarax.herdr-nvim.toggle --plugin chmarax.herdr-nvim >/dev/null || true
+	"$herdr" plugin action invoke toggle --plugin chmarax.herdr-nvim >/dev/null || true
 fi
 
 attempt=0

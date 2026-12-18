@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# Gives a git worktree its own node_modules without a second copy on disk.
+# Gives a git worktree its own node_modules, generated Prisma client (when schema
+# matches), and warm .tsbuildinfo without extra disk blocks on btrfs.
 #
 #   provision-worktree-node-modules [worktree-directory]   (default: current worktree)
 #
 # The node_modules of the sibling worktree whose package-lock.json is closest is
 # cloned with btrfs reflinks (copy-on-write: the clone shares every block until
-# a file changes), then `npm install` rewrites only the packages that differ.
+# a file changes), then `npm install` runs only when the lockfile differs.
 # A symlink to one shared node_modules is not used because branches carry
 # different lockfiles, and an install in one worktree would change the others.
+#
+# Also reflinks `src/generated/prisma` (when `prisma/schema` matches byte-for-byte)
+# and `.tsbuildinfo` (from the closest/newest sibling) so the very first `tsc` in
+# a new worktree starts warm (~2 GB / ~2-3s instead of ~6 GB / ~30s).
 #
 # Refuses a plain copy: if the filesystem cannot reflink, it stops.
 # Runs from the post-checkout hook on `git worktree add`; safe to run by hand.
@@ -16,11 +21,6 @@ set -euo pipefail
 target_directory="$(git -C "${1:-.}" rev-parse --show-toplevel)"
 
 if [[ ! -f "$target_directory/package-lock.json" ]]; then
-  exit 0
-fi
-
-if [[ -e "$target_directory/node_modules" || -L "$target_directory/node_modules" ]]; then
-  echo "provision-worktree-node-modules: $target_directory/node_modules already exists" >&2
   exit 0
 fi
 
@@ -41,42 +41,105 @@ count_lockfile_differences() {
   ' "$1" "$2"
 }
 
+hash_prisma_schema() {
+  local dir="$1/prisma/schema"
+  [[ -d "$dir" ]] || return 1
+  (cd "$dir" && LC_ALL=C find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | awk '{print $1}')
+}
+
+# Collect sibling worktrees once.
+mapfile -t sibling_worktrees < <(
+  git -C "$target_directory" worktree list --porcelain | sed -n 's/^worktree //p'
+)
+
+# 1. Provision node_modules (if missing)
 reference_directory=""
 reference_difference_count=""
 
-while read -r worktree_directory; do
-  if [[ "$worktree_directory" == "$target_directory" ]]; then
-    continue
+if [[ ! -e "$target_directory/node_modules" && ! -L "$target_directory/node_modules" ]]; then
+  for worktree_directory in "${sibling_worktrees[@]}"; do
+    [[ "$worktree_directory" == "$target_directory" ]] && continue
+    # Only a real directory can be cloned; a symlinked node_modules points at another candidate.
+    [[ -d "$worktree_directory/node_modules" && ! -L "$worktree_directory/node_modules" ]] || continue
+    [[ -f "$worktree_directory/package-lock.json" ]] || continue
+
+    difference_count="$(count_lockfile_differences "$worktree_directory/package-lock.json" "$target_directory/package-lock.json")"
+
+    if [[ -z "$reference_difference_count" || "$difference_count" -lt "$reference_difference_count" ]]; then
+      reference_directory="$worktree_directory"
+      reference_difference_count="$difference_count"
+    fi
+  done
+
+  if [[ -z "$reference_directory" ]]; then
+    echo "provision-worktree-node-modules: no worktree with node_modules to clone; run npm ci once in one of them" >&2
+    exit 1
   fi
 
-  # Only a real directory can be cloned; a symlinked node_modules points at another candidate.
-  if [[ ! -d "$worktree_directory/node_modules" || -L "$worktree_directory/node_modules" ]]; then
-    continue
+  echo "provision-worktree-node-modules: cloning $reference_directory/node_modules ($reference_difference_count lockfile differences)" >&2
+
+  cp -a --reflink=always "$reference_directory/node_modules" "$target_directory/node_modules"
+
+  if [[ "$reference_difference_count" -eq 0 ]] && cmp -s "$reference_directory/package-lock.json" "$target_directory/package-lock.json" && [[ -f "$target_directory/node_modules/.package-lock.json" ]]; then
+    echo "provision-worktree-node-modules: lockfile identical, skipping npm install" >&2
+  else
+    (cd "$target_directory" && npm install --prefer-offline --no-audit --no-fund)
   fi
 
-  if [[ ! -f "$worktree_directory/package-lock.json" ]]; then
-    continue
+  if ! git -C "$target_directory" diff --quiet -- package-lock.json; then
+    echo "provision-worktree-node-modules: npm install changed package-lock.json in $target_directory; review it" >&2
   fi
-
-  difference_count="$(count_lockfile_differences "$worktree_directory/package-lock.json" "$target_directory/package-lock.json")"
-
-  if [[ -z "$reference_difference_count" || "$difference_count" -lt "$reference_difference_count" ]]; then
-    reference_directory="$worktree_directory"
-    reference_difference_count="$difference_count"
-  fi
-done < <(git -C "$target_directory" worktree list --porcelain | sed -n 's/^worktree //p')
-
-if [[ -z "$reference_directory" ]]; then
-  echo "provision-worktree-node-modules: no worktree with node_modules to clone; run npm ci once in one of them" >&2
-  exit 1
 fi
 
-echo "provision-worktree-node-modules: cloning $reference_directory/node_modules ($reference_difference_count lockfile differences)" >&2
+# 2. Reflink src/generated/prisma when prisma/schema matches a sibling worktree
+# byte-for-byte, avoiding an ~45-84s / 5-6.5 GB prisma generate in every new worktree.
+target_schema_hash=""
+if [[ -d "$target_directory/prisma/schema" ]]; then
+  target_schema_hash="$(hash_prisma_schema "$target_directory" || true)"
+  if [[ ! -e "$target_directory/src/generated/prisma" && -n "$target_schema_hash" ]]; then
+    for worktree_directory in "${sibling_worktrees[@]}"; do
+      [[ "$worktree_directory" == "$target_directory" ]] && continue
+      [[ -d "$worktree_directory/src/generated/prisma" && ! -L "$worktree_directory/src/generated/prisma" ]] || continue
+      if [[ "$(hash_prisma_schema "$worktree_directory" || true)" == "$target_schema_hash" ]]; then
+        mkdir -p "$target_directory/src/generated"
+        cp -a --reflink=always "$worktree_directory/src/generated/prisma" "$target_directory/src/generated/prisma"
+        echo "provision-worktree-node-modules: cloned src/generated/prisma from $worktree_directory" >&2
+        break
+      fi
+    done
+  fi
+fi
 
-cp -a --reflink=always "$reference_directory/node_modules" "$target_directory/node_modules"
+# 3. Reflink .tsbuildinfo from the best matching sibling (prefer matching schema
+# + matching lockfile + newest mtime) so the first `tsc` in a new worktree starts warm.
+if [[ ! -e "$target_directory/.tsbuildinfo" ]]; then
+  best_tsbi=""
+  best_rank=-1
+  best_mtime=0
 
-(cd "$target_directory" && npm install --prefer-offline --no-audit --no-fund)
+  for worktree_directory in "${sibling_worktrees[@]}"; do
+    [[ "$worktree_directory" == "$target_directory" ]] && continue
+    cand="$worktree_directory/.tsbuildinfo"
+    [[ -f "$cand" ]] || continue
 
-if ! git -C "$target_directory" diff --quiet -- package-lock.json; then
-  echo "provision-worktree-node-modules: npm install changed package-lock.json in $target_directory; review it" >&2
+    rank=0
+    if [[ -f "$worktree_directory/package-lock.json" ]] && cmp -s "$worktree_directory/package-lock.json" "$target_directory/package-lock.json"; then
+      rank=$((rank + 2))
+    fi
+    if [[ -n "$target_schema_hash" && "$(hash_prisma_schema "$worktree_directory" || true)" == "$target_schema_hash" ]]; then
+      rank=$((rank + 4))
+    fi
+    mtime="$(stat -c %Y "$cand" 2>/dev/null || echo 0)"
+
+    if [[ "$rank" -gt "$best_rank" || ( "$rank" -eq "$best_rank" && "$mtime" -gt "$best_mtime" ) ]]; then
+      best_tsbi="$cand"
+      best_rank="$rank"
+      best_mtime="$mtime"
+    fi
+  done
+
+  if [[ -n "$best_tsbi" ]]; then
+    cp -a --reflink=always "$best_tsbi" "$target_directory/.tsbuildinfo"
+    echo "provision-worktree-node-modules: seeded .tsbuildinfo from $best_tsbi (rank=$best_rank)" >&2
+  fi
 fi

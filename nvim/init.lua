@@ -812,3 +812,8 @@ require("barbecue.theme").get_file_icon = function(filename)
     local icon, highlight = MiniIcons.get("file", filename)
     return { icon, highlight = highlight }
 end
+
+vim.cmd [[ 
+    set background=dark
+    colorscheme gruvbox
+]]

@@ -34,7 +34,7 @@ tab_slug=$(printf '%s' "$tab_id" | tr ':' '_')
 socket="$runtime_dir/herdr-nvim/$tab_slug.sock"
 
 if [ -n "$(sidebar_in_tab "$tab_id")" ]; then
-	exec "$herdr" plugin action invoke chmarax.herdr-nvim.toggle --plugin chmarax.herdr-nvim
+	exec "$herdr" plugin action invoke toggle --plugin chmarax.herdr-nvim
 fi
 
 target=$pane_cwd
@@ -69,7 +69,7 @@ fi
 
 root=$(git -C "$target" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$target")
 
-"$herdr" plugin action invoke chmarax.herdr-nvim.toggle --plugin chmarax.herdr-nvim >/dev/null
+"$herdr" plugin action invoke toggle --plugin chmarax.herdr-nvim >/dev/null
 
 attempt=0
 while [ ! -S "$socket" ] && [ "$attempt" -lt 100 ]; do
